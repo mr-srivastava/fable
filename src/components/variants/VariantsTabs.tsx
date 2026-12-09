@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { MoreVertical, Pencil, Plus, Trash2 } from 'lucide-react'
-import type { ReactNode } from 'react'
-import type { JsonDocumentVariant } from '@shared/document'
 import { Button, buttonVariants } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -13,6 +11,8 @@ import {
 import { Input } from '@/components/ui/input'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
+import type { JsonDocumentVariant } from '@shared/document'
+import type { ReactNode } from 'react'
 
 type VariantsTabsProps = {
   variants: Array<JsonDocumentVariant>

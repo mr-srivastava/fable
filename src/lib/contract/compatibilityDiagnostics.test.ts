@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import type { JsonDocumentVariant } from '@shared/document'
 import {
   analyzeVariantsForContract,
   inferContractFromVariants,
 } from '@/lib/contract/compatibilityDiagnostics'
+import type { JsonDocumentVariant } from '@shared/document'
 
 function example(id: string, data: unknown, name = id): JsonDocumentVariant {
   return {

@@ -1,4 +1,10 @@
 import { MAX_VARIANTS_PER_DOCUMENT } from '@shared/document-limits'
+import { deriveDocumentEditorCapabilities } from '@/lib/document-editor-capabilities'
+import {
+  getActiveVariant,
+  getDocumentDraftSnapshot,
+} from '@/lib/document-draft'
+import { parseJsonSafely } from '@/lib/json'
 import type {
   JsonContract,
   JsonContractField,
@@ -9,12 +15,6 @@ import type { ContractDiagnostics } from '@/lib/contract/compatibilityDiagnostic
 import type { ContractOverrideChange } from '@/lib/document-draft'
 import type { DocumentPersistenceResult } from '@/lib/document-editor-machine'
 import type { DocumentEditorSnapshot } from '@/lib/document-editor-capabilities'
-import { deriveDocumentEditorCapabilities } from '@/lib/document-editor-capabilities'
-import {
-  getActiveVariant,
-  getDocumentDraftSnapshot,
-} from '@/lib/document-draft'
-import { parseJsonSafely } from '@/lib/json'
 
 export type PayloadViewState =
   | { status: 'waiting'; value: string; size: 0 }

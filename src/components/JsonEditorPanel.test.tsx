@@ -1,12 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { JsonEditorPanel } from './JsonEditorPanel'
-import type { JsonEditorProps } from './json-editor/JsonEditor.types'
 import { formatJson } from '@/lib/json'
 import {
   buildDocumentEditorCommands,
   buildDocumentEditorModel,
 } from '@/test/factories/document-editor'
+import { JsonEditorPanel } from './JsonEditorPanel'
+import type { JsonEditorProps } from './json-editor/JsonEditor.types'
 
 vi.mock('@/components/json-editor/JsonEditor', () => ({
   JsonEditor: ({ value, onChange, validation }: JsonEditorProps) => (

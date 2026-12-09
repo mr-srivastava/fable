@@ -1,5 +1,4 @@
 import { MoreHorizontal, Share2 } from 'lucide-react'
-import type { DocumentEditorActionsProps } from './JsonEditorPanel.types'
 import { Button, buttonVariants } from '@/components/ui/button'
 import {
   DocumentCopyMenu,
@@ -20,6 +19,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import type { DocumentEditorActionsProps } from './JsonEditorPanel.types'
 
 function SecondaryActions({
   commands,

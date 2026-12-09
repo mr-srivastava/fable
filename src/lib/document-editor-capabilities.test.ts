@@ -1,8 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import {
-  deriveDocumentEditorCapabilities,
-  draftHasUsableEffectiveSchema,
-} from './document-editor-capabilities'
 import { createDocumentDraft } from '@/lib/document-draft'
 import { buildDocumentVariant } from '@/test/factories/document'
 import {
@@ -10,6 +6,10 @@ import {
   buildInvalidJsonEditorSnapshot,
   buildViolationsEditorSnapshot,
 } from '@/test/factories/document-editor'
+import {
+  deriveDocumentEditorCapabilities,
+  draftHasUsableEffectiveSchema,
+} from './document-editor-capabilities'
 
 describe('document editor capabilities', () => {
   it('blocks submit and export while analysis is pending', () => {

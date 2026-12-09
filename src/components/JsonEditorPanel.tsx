@@ -1,11 +1,5 @@
 import { useMemo, useState, useSyncExternalStore } from 'react'
 import { AlertTriangle } from 'lucide-react'
-import type { ReactNode } from 'react'
-import type {
-  JsonEditorGridProps,
-  JsonEditorPanelHeaderProps,
-  JsonEditorPanelProps,
-} from './JsonEditorPanel.types'
 import { ContractPanel } from '@/components/contract/ContractPanel'
 import { VariantsTabs } from '@/components/variants/VariantsTabs'
 import { DocumentEditorActions } from '@/components/DocumentEditorActions'
@@ -20,6 +14,12 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useMediaQuery } from '@/hooks/use-media-query'
 import { cn } from '@/lib/utils'
+import type {
+  JsonEditorGridProps,
+  JsonEditorPanelHeaderProps,
+  JsonEditorPanelProps,
+} from './JsonEditorPanel.types'
+import type { ReactNode } from 'react'
 
 export type { JsonEditorPanelProps } from './JsonEditorPanel.types'
 

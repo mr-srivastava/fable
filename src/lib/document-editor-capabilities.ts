@@ -1,6 +1,6 @@
+import { documentVariantsAreValid } from '@/lib/document-draft'
 import type { DocumentDraft } from '@/lib/document-draft'
 import type { documentEditorMachine } from '@/lib/document-editor-machine'
-import { documentVariantsAreValid } from '@/lib/document-draft'
 
 export type DocumentEditorSnapshot = ReturnType<
   typeof documentEditorMachine.getInitialSnapshot

@@ -1,10 +1,4 @@
 import { and, assign, fromPromise, setup, stateIn } from 'xstate'
-import type { JsonSchema } from '@shared/document'
-import type {
-  ContractOverrideChange,
-  DocumentDraft,
-  DocumentWriteInput,
-} from '@/lib/document-draft'
 import {
   addDraftVariant,
   applyDraftInference,
@@ -19,6 +13,12 @@ import {
 } from '@/lib/document-draft'
 import { draftHasUsableEffectiveSchema } from '@/lib/document-editor-capabilities'
 import { createDocumentVariant } from '@/lib/document-variants'
+import type {
+  ContractOverrideChange,
+  DocumentDraft,
+  DocumentWriteInput,
+} from '@/lib/document-draft'
+import type { JsonSchema } from '@shared/document'
 
 export type DocumentPersistenceResult =
   { type: 'created'; documentId: string } | { type: 'updated' }

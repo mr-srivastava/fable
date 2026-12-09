@@ -1,5 +1,5 @@
-import type { JsonFieldType } from '@shared/document'
 import { cn } from '@/lib/utils'
+import type { JsonFieldType } from '@shared/document'
 
 const TYPE_BADGE_CLASSES: Record<JsonFieldType, string> = {
   string:

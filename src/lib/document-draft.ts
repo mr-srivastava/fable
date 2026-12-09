@@ -5,6 +5,8 @@ import {
   projectJsonSchemaToContract,
   validateVariantsAgainstSchema,
 } from '@shared/json-schema'
+import { analyzeVariantsForContract } from '@/lib/contract/compatibilityDiagnostics'
+import { parseJsonSafely } from '@/lib/json'
 import type { ContractDiagnostics } from '@/lib/contract/compatibilityDiagnostics'
 import type {
   ContractFieldOverride,
@@ -14,8 +16,6 @@ import type {
   JsonSchema,
 } from '@shared/document'
 import type { SchemaValidationDiagnostic } from '@shared/json-schema'
-import { analyzeVariantsForContract } from '@/lib/contract/compatibilityDiagnostics'
-import { parseJsonSafely } from '@/lib/json'
 
 export type DocumentDraft = {
   variants: Array<JsonDocumentVariant>

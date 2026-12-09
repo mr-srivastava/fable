@@ -2,10 +2,10 @@ import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 
+import { publicConfig } from '@/config/runtime'
 import ConvexProvider from '../integrations/convex/provider'
 
 import appCss from '../styles.css?url'
-import { publicConfig } from '@/config/runtime'
 
 export const Route = createRootRoute({
   head: () => ({

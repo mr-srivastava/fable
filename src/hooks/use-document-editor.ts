@@ -1,16 +1,16 @@
 import { useActorRef, useSelector } from '@xstate/react'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { waitFor } from 'xstate'
-import type { DocumentDraft, DocumentWriteInput } from '@/lib/document-draft'
-import type {
-  DocumentEditorMachineInput,
-  DocumentPersistenceResult,
-} from '@/lib/document-editor-machine'
-import type { DocumentEditorCommands } from '@/lib/document-editor-model'
 import { documentEditorMachine } from '@/lib/document-editor-machine'
 import { createDocumentEditorViewModel } from '@/lib/document-editor-model'
 import { deriveDocumentEditorCapabilities } from '@/lib/document-editor-capabilities'
 import { ContractWorkerClient } from '@/lib/contract/contract-worker-client'
+import type { DocumentEditorCommands } from '@/lib/document-editor-model'
+import type {
+  DocumentEditorMachineInput,
+  DocumentPersistenceResult,
+} from '@/lib/document-editor-machine'
+import type { DocumentDraft, DocumentWriteInput } from '@/lib/document-draft'
 
 type UseDocumentEditorInput = {
   initialDraft: DocumentDraft

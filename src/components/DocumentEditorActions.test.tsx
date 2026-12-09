@@ -1,10 +1,10 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { DocumentEditorActions } from './DocumentEditorActions'
 import {
   buildDocumentEditorCommands,
   buildDocumentEditorModel,
 } from '@/test/factories/document-editor'
+import { DocumentEditorActions } from './DocumentEditorActions'
 
 describe('DocumentEditorActions', () => {
   it('disables saving without repeating the editor error', () => {

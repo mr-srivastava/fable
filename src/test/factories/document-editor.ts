@@ -1,5 +1,15 @@
 import { createActor, waitFor } from 'xstate'
 import { vi } from 'vitest'
+import {
+  applyDraftInference,
+  createDocumentDraft,
+  getDocumentDraftSnapshot,
+  updateDraftContractOverride,
+  updateDraftVariant,
+} from '@/lib/document-draft'
+import { documentEditorMachine } from '@/lib/document-editor-machine'
+import { buildDocumentVariant } from '@/test/factories/document'
+import { testIdNumberSchema, testStatusSchema } from '@/test/factories/schema'
 import type { Actor } from 'xstate'
 import type { JsonDocumentVariant, JsonSchema } from '@shared/document'
 import type { DocumentEditorSnapshot } from '@/lib/document-editor-capabilities'
@@ -12,16 +22,6 @@ import type {
   DocumentEditorDependencies,
   DocumentEditorMachineInput,
 } from '@/lib/document-editor-machine'
-import {
-  applyDraftInference,
-  createDocumentDraft,
-  getDocumentDraftSnapshot,
-  updateDraftContractOverride,
-  updateDraftVariant,
-} from '@/lib/document-draft'
-import { documentEditorMachine } from '@/lib/document-editor-machine'
-import { buildDocumentVariant } from '@/test/factories/document'
-import { testIdNumberSchema, testStatusSchema } from '@/test/factories/schema'
 
 export { testIdNumberSchema, testStatusSchema }
 

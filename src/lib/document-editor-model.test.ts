@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { createDocumentEditorViewModel } from './document-editor-model'
 import {
   buildDocumentEditorSnapshot,
   buildInvalidJsonEditorSnapshot,
   buildReadyDocumentDraft,
 } from '@/test/factories/document-editor'
+import { createDocumentEditorViewModel } from './document-editor-model'
 
 describe('document editor view model', () => {
   it('exposes discriminated capabilities from workflow state', () => {

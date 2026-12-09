@@ -1,11 +1,11 @@
-import type { JsonContractField } from '@shared/document'
-import type { SchemaValidationDiagnostic } from '@shared/json-schema'
-import type { ContractDisplayRow } from '@/lib/contract/contractTree'
 import {
   buildContractDisplayRows,
   getContainerPaths,
   isContractRowVisible,
 } from '@/lib/contract/contractTree'
+import type { JsonContractField } from '@shared/document'
+import type { SchemaValidationDiagnostic } from '@shared/json-schema'
+import type { ContractDisplayRow } from '@/lib/contract/contractTree'
 
 export type ContractInspectorRow = ContractDisplayRow & {
   visible: boolean

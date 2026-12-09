@@ -7,14 +7,14 @@ import {
   parseJsonContract,
   parseSerializedJsonSchema,
 } from '@shared/document'
-import { api } from '../../../convex/_generated/api'
-import type { FunctionReturnType } from 'convex/server'
-import type { Id } from '../../../convex/_generated/dataModel'
 import { JsonEditorPanel } from '@/components/JsonEditorPanel'
 import { useDocumentEditor } from '@/hooks/use-document-editor'
 import { createConvexPersistAdapter } from '@/lib/convex-persist-adapter'
 import { createDocumentDraft } from '@/lib/document-draft'
 import { normalizeDocumentVariants } from '@/lib/document-variants'
+import { api } from '../../../convex/_generated/api'
+import type { Id } from '../../../convex/_generated/dataModel'
+import type { FunctionReturnType } from 'convex/server'
 
 export const Route = createFileRoute('/_app/blob/$id')({
   component: ViewDocument,

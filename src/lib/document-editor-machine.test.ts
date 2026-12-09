@@ -1,12 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { waitFor } from 'xstate'
 import {
-  DRAFT_MUTATION_EVENTS,
-  EXPORT_INVALIDATING_EVENTS,
-} from './document-editor-machine'
-import type { JsonSchema } from '@shared/document'
-import type { DocumentEditorEvent } from './document-editor-machine'
-import {
   createDocumentDraft,
   getDocumentDraftSnapshot,
 } from '@/lib/document-draft'
@@ -16,6 +10,12 @@ import {
   createDocumentEditorActor,
   testStatusSchema,
 } from '@/test/factories/document-editor'
+import {
+  DRAFT_MUTATION_EVENTS,
+  EXPORT_INVALIDATING_EVENTS,
+} from './document-editor-machine'
+import type { JsonSchema } from '@shared/document'
+import type { DocumentEditorEvent } from './document-editor-machine'
 
 function draftChangeEvent(
   type: (typeof DRAFT_MUTATION_EVENTS)[number],

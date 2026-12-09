@@ -1,9 +1,4 @@
 import { ChevronRight } from 'lucide-react'
-import { EnumValuesInput } from './EnumValuesInput'
-import type { Ref } from 'react'
-import type { JsonContractField } from '@shared/document'
-import type { SchemaValidationDiagnostic } from '@shared/json-schema'
-import type { ContractOverrideChange } from '@/lib/document-draft'
 import {
   AccordionContent,
   AccordionItem,
@@ -24,6 +19,11 @@ import { Textarea } from '@/components/ui/textarea'
 import { contractTypeBadgeClass } from '@/lib/contract/contractTypeBadge'
 import { formatFieldPathDisplay } from '@/lib/contract/contractTree'
 import { cn } from '@/lib/utils'
+import { EnumValuesInput } from './EnumValuesInput'
+import type { ContractOverrideChange } from '@/lib/document-draft'
+import type { SchemaValidationDiagnostic } from '@shared/json-schema'
+import type { JsonContractField } from '@shared/document'
+import type { Ref } from 'react'
 
 type ContractFieldRowProps = {
   field: JsonContractField

@@ -1,8 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ContractFieldReferenceItem } from './ContractFieldRow'
-import type { JsonContract, JsonContractField } from '@shared/document'
-import type { SchemaValidationDiagnostic } from '@shared/json-schema'
-import type { ContractOverrideChange } from '@/lib/document-draft'
 import { Accordion } from '@/components/ui/accordion'
 import {
   Empty,
@@ -13,6 +9,10 @@ import {
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { buildContractInspectorState } from '@/lib/contract/contractInspectorModel'
 import { getContainerPaths } from '@/lib/contract/contractTree'
+import { ContractFieldReferenceItem } from './ContractFieldRow'
+import type { ContractOverrideChange } from '@/lib/document-draft'
+import type { SchemaValidationDiagnostic } from '@shared/json-schema'
+import type { JsonContract, JsonContractField } from '@shared/document'
 
 const EMPTY_FIELDS: Array<JsonContractField> = []
 
