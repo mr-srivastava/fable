@@ -395,27 +395,17 @@ export function validateVariantsAgainstSchema(
   })
 }
 
+/**
+ * Finds the field a flattened display path refers to. Display paths are
+ * ambiguous for keys that contain dots, so an ambiguous path resolves to
+ * nothing rather than to a guess.
+ */
 export function getSchemaFieldPointer(
   jsonSchema: JsonSchema,
   path: string,
 ): string | undefined {
-  const root = resolveNode(jsonSchema, jsonSchema)
-  const parts = path.split('.').filter(Boolean)
-  let node = root
-  let pointer = ''
-  for (const rawPart of parts) {
-    const isArray = rawPart.endsWith('[]')
-    const key = isArray ? rawPart.slice(0, -2) : rawPart
-    const child = node.properties?.[key]
-    if (!child) return undefined
-    pointer += `/${escapeJsonPointerSegment(key)}`
-    node = resolveNode(jsonSchema, child)
-    if (isArray) {
-      const items = Array.isArray(node.items) ? node.items[0] : node.items
-      if (!items) return undefined
-      pointer += '/*'
-      node = resolveNode(jsonSchema, items)
-    }
-  }
-  return pointer
+  const matches = projectJsonSchemaToContract(jsonSchema).fields.filter(
+    (field) => field.path === path,
+  )
+  return matches.length === 1 ? matches[0].schemaPointer : undefined
 }

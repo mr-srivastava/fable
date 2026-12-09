@@ -8,7 +8,7 @@ import {
 } from '@/components/ui/empty'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { buildContractInspectorState } from '@/lib/contract/contractInspectorModel'
-import { getContainerPaths } from '@/lib/contract/contractTree'
+import { getContainerKeys } from '@/lib/contract/contractTree'
 import { ContractFieldReferenceItem } from './ContractFieldRow'
 import type { ContractOverrideChange } from '@/lib/document-draft'
 import type { SchemaValidationDiagnostic } from '@shared/json-schema'
@@ -39,32 +39,32 @@ export function ContractPanel({
 }: ContractPanelProps) {
   const rowRefs = useRef(new Map<string, HTMLDivElement>())
   const fields = contract?.fields ?? EMPTY_FIELDS
-  const containerPathList = useMemo(() => getContainerPaths(fields), [fields])
-  const [expandedPaths, setExpandedPaths] = useState(
-    () => new Set(containerPathList),
+  const containerKeyList = useMemo(() => getContainerKeys(fields), [fields])
+  const [expandedKeys, setExpandedKeys] = useState(
+    () => new Set(containerKeyList),
   )
   const inspector = useMemo(
     () =>
       buildContractInspectorState(fields, {
-        expandedPaths,
+        expandedKeys,
         schemaDiagnostics,
       }),
-    [expandedPaths, fields, schemaDiagnostics],
+    [expandedKeys, fields, schemaDiagnostics],
   )
 
   useEffect(() => {
-    setExpandedPaths((current) => {
+    setExpandedKeys((current) => {
       const next = new Set(current)
-      for (const path of containerPathList) next.add(path)
+      for (const key of containerKeyList) next.add(key)
       return next
     })
-  }, [containerPathList])
+  }, [containerKeyList])
 
-  function toggleTreePath(path: string) {
-    setExpandedPaths((current) => {
+  function toggleTreeKey(key: string) {
+    setExpandedKeys((current) => {
       const next = new Set(current)
-      if (next.has(path)) next.delete(path)
-      else next.add(path)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
       return next
     })
   }
@@ -130,6 +130,7 @@ export function ContractPanel({
               {visibleRows.map(
                 ({
                   field,
+                  key,
                   depth,
                   label,
                   isContainer,
@@ -137,7 +138,7 @@ export function ContractPanel({
                   diagnostics,
                 }) => (
                   <ContractFieldReferenceItem
-                    key={field.schemaPointer ?? field.path}
+                    key={key}
                     rowRef={(node) => {
                       const pointer = field.schemaPointer
                       if (!pointer) return
@@ -154,8 +155,8 @@ export function ContractPanel({
                       onSelectPointer?.(field.schemaPointer)
                     }
                     childCount={childCount}
-                    treeExpanded={expandedPaths.has(field.path)}
-                    onTreeToggle={() => toggleTreePath(field.path)}
+                    treeExpanded={expandedKeys.has(key)}
+                    onTreeToggle={() => toggleTreeKey(key)}
                     onOverrideChange={onOverrideChange}
                     schemaDiagnostics={diagnostics}
                   />

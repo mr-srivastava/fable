@@ -1,3 +1,4 @@
+import { unescapeJsonPointerSegment } from '@shared/json-schema'
 import type { JsonContractField } from '@shared/document'
 
 export type ContractDisplayRow = {
@@ -5,16 +6,56 @@ export type ContractDisplayRow = {
   depth: number
   label: string
   isContainer: boolean
+  /** Identity of this row; stable across keys that contain dots. */
+  key: string
+  /** Identity of the nearest ancestor row, if any. */
+  parentKey?: string
 }
 
-function getPathSegments(path: string): Array<string> {
-  return path.split('.').filter(Boolean)
+type LineageEntry = { key: string; label: string }
+
+/**
+ * Hierarchy comes from the JSON Pointer, which escapes keys, so a property
+ * named `a.b` is never confused with `a` containing `b`. Array item markers
+ * (`*`) belong to the property they follow, matching the `items[]` display.
+ * Fields without a pointer (legacy flattened contracts) fall back to their
+ * dot-separated display path.
+ */
+function getFieldLineage(field: JsonContractField): Array<LineageEntry> {
+  if (field.schemaPointer === undefined) return getPathLineage(field.path)
+
+  const lineage: Array<LineageEntry> = []
+  let key = ''
+  for (const segment of field.schemaPointer.split('/').slice(1)) {
+    key += `/${segment}`
+    if (segment === '*' && lineage.length > 0) {
+      lineage[lineage.length - 1] = {
+        key,
+        label: `${lineage[lineage.length - 1].label}[]`,
+      }
+    } else {
+      lineage.push({ key, label: unescapeJsonPointerSegment(segment) })
+    }
+  }
+  return lineage
 }
 
-function getFieldLabel(path: string): string {
-  const segments = getPathSegments(path)
-  const label = segments.at(-1) ?? path
-  return label.replace(/\[\]$/, '[]')
+function getPathLineage(path: string): Array<LineageEntry> {
+  const lineage: Array<LineageEntry> = []
+  let key = ''
+  for (const segment of path.split('.').filter(Boolean)) {
+    key = key ? `${key}.${segment}` : segment
+    lineage.push({ key, label: segment })
+  }
+  return lineage
+}
+
+function getFieldKey(field: JsonContractField): string {
+  return field.schemaPointer ?? field.path
+}
+
+function isContainerField(field: JsonContractField) {
+  return field.type === 'object' || field.type === 'array'
 }
 
 export function formatFieldPathDisplay(
@@ -25,55 +66,46 @@ export function formatFieldPathDisplay(
   return `$.${path}`
 }
 
-export function getContainerPaths(
+export function getContainerKeys(
   fields: Array<JsonContractField>,
 ): Array<string> {
-  return fields
-    .filter((field) => field.type === 'object' || field.type === 'array')
-    .map((field) => field.path)
+  return fields.filter(isContainerField).map(getFieldKey)
 }
 
 export function isContractRowVisible(
-  path: string,
-  expandedPaths: ReadonlySet<string>,
-  containerPaths: ReadonlySet<string> = new Set(),
+  field: JsonContractField,
+  expandedKeys: ReadonlySet<string>,
+  containerKeys: ReadonlySet<string> = new Set(),
 ): boolean {
-  const segments = getPathSegments(path)
-  if (segments.length <= 1) return true
-
-  for (let index = 1; index < segments.length; index += 1) {
-    const ancestorPath = segments.slice(0, index).join('.')
-    if (!containerPaths.has(ancestorPath)) continue
-    if (!expandedPaths.has(ancestorPath)) return false
-  }
-
-  return true
+  return getFieldLineage(field)
+    .slice(0, -1)
+    .every(({ key }) => !containerKeys.has(key) || expandedKeys.has(key))
 }
 
-function sortFieldsForDisplay(
-  left: JsonContractField,
-  right: JsonContractField,
+function compareLineages(
+  left: Array<LineageEntry>,
+  right: Array<LineageEntry>,
 ): number {
-  const leftPath = left.path
-  const rightPath = right.path
-
-  if (rightPath.startsWith(`${leftPath}.`)) return -1
-  if (leftPath.startsWith(`${rightPath}.`)) return 1
-
-  return leftPath.localeCompare(rightPath)
+  const shared = Math.min(left.length, right.length)
+  for (let index = 0; index < shared; index += 1) {
+    const order = left[index].label.localeCompare(right[index].label)
+    if (order !== 0) return order
+  }
+  return left.length - right.length
 }
 
 export function buildContractDisplayRows(
   fields: Array<JsonContractField>,
 ): Array<ContractDisplayRow> {
-  return [...fields].sort(sortFieldsForDisplay).map((field) => {
-    const segments = getPathSegments(field.path)
-
-    return {
+  return fields
+    .map((field) => ({ field, lineage: getFieldLineage(field) }))
+    .sort((left, right) => compareLineages(left.lineage, right.lineage))
+    .map(({ field, lineage }) => ({
       field,
-      depth: Math.max(segments.length - 1, 0),
-      label: getFieldLabel(field.path),
-      isContainer: field.type === 'object' || field.type === 'array',
-    }
-  })
+      depth: Math.max(lineage.length - 1, 0),
+      label: lineage.at(-1)?.label ?? field.path,
+      isContainer: isContainerField(field),
+      key: getFieldKey(field),
+      parentKey: lineage.at(-2)?.key,
+    }))
 }

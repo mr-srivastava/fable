@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import {
-  buildContractInspectorState,
-  getImmediateChildCount,
-} from './contractInspectorModel'
+import { projectJsonSchemaToContract } from '@shared/json-schema'
+import { buildContractInspectorState } from './contractInspectorModel'
 import type { JsonContractField } from '@shared/document'
 
 const fields: Array<JsonContractField> = [
@@ -11,42 +9,35 @@ const fields: Array<JsonContractField> = [
     type: 'object',
     required: true,
     nullable: false,
-    schemaPointer: '/properties/data',
+    schemaPointer: '/data',
   },
   {
     path: 'data.id',
     type: 'string',
     required: true,
     nullable: false,
-    schemaPointer: '/properties/data/properties/id',
+    schemaPointer: '/data/id',
   },
   {
     path: 'data.name',
     type: 'string',
     required: true,
     nullable: false,
-    schemaPointer: '/properties/data/properties/name',
+    schemaPointer: '/data/name',
   },
   {
     path: 'status',
     type: 'string',
     required: true,
     nullable: false,
-    schemaPointer: '/properties/status',
+    schemaPointer: '/status',
   },
 ]
-
-describe('getImmediateChildCount', () => {
-  it('counts only direct children', () => {
-    expect(getImmediateChildCount(fields[0], fields)).toBe(2)
-    expect(getImmediateChildCount(fields[3], fields)).toBe(0)
-  })
-})
 
 describe('buildContractInspectorState', () => {
   it('marks nested rows invisible when their container is collapsed', () => {
     const state = buildContractInspectorState(fields, {
-      expandedPaths: new Set(['status']),
+      expandedKeys: new Set(['/status']),
     })
 
     expect(
@@ -91,12 +82,12 @@ describe('buildContractInspectorState', () => {
 
   it('attaches diagnostics to matching schema pointers', () => {
     const state = buildContractInspectorState(fields, {
-      expandedPaths: new Set(['data']),
+      expandedKeys: new Set(['/data']),
       schemaDiagnostics: [
         {
           variantId: 'one',
           instancePointer: '/data/id',
-          fieldPointer: '/properties/data/properties/id',
+          fieldPointer: '/data/id',
           rulePointer: '#/properties/data/properties/id/type',
           message: 'Expected string.',
           code: 'typeMismatch',
@@ -109,11 +100,69 @@ describe('buildContractInspectorState', () => {
       state.rows.find((row) => row.field.path === 'data.id')?.diagnostics,
     ).toEqual([
       expect.objectContaining({
-        fieldPointer: '/properties/data/properties/id',
+        fieldPointer: '/data/id',
       }),
     ])
     expect(
       state.rows.find((row) => row.field.path === 'status')?.diagnostics,
     ).toEqual([])
+  })
+
+  it('nests rows by structure, not by dots in key names', () => {
+    const dotted = projectJsonSchemaToContract({
+      type: 'object',
+      properties: {
+        'a.b': { type: 'number' },
+        a: { type: 'object', properties: { b: { type: 'number' } } },
+      },
+    })
+
+    const state = buildContractInspectorState(dotted.fields, {
+      expandedKeys: new Set(['/a']),
+    })
+    const rows = Object.fromEntries(
+      state.rows.map((row) => [row.field.schemaPointer, row]),
+    )
+
+    expect(rows['/a.b']).toMatchObject({
+      depth: 0,
+      label: 'a.b',
+      visible: true,
+    })
+    expect(rows['/a/b']).toMatchObject({ depth: 1, label: 'b', visible: true })
+    expect(rows['/a'].childCount).toBe(1)
+
+    const collapsed = buildContractInspectorState(dotted.fields, {
+      expandedKeys: new Set(),
+    })
+    const collapsedRows = Object.fromEntries(
+      collapsed.rows.map((row) => [row.field.schemaPointer, row]),
+    )
+    expect(collapsedRows['/a.b'].visible).toBe(true)
+    expect(collapsedRows['/a/b'].visible).toBe(false)
+  })
+
+  it('keeps array item fields under their array property', () => {
+    const arrays = projectJsonSchemaToContract({
+      type: 'object',
+      properties: {
+        items: {
+          type: 'array',
+          items: { type: 'object', properties: { id: { type: 'string' } } },
+        },
+      },
+    })
+
+    const state = buildContractInspectorState(arrays.fields, {
+      expandedKeys: new Set(['/items/*']),
+    })
+
+    expect(
+      state.rows.map((row) => [row.label, row.depth, row.visible]),
+    ).toEqual([
+      ['items', 0, true],
+      ['items[]', 0, true],
+      ['id', 1, true],
+    ])
   })
 })

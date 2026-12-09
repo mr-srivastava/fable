@@ -62,7 +62,7 @@ export function ContractFieldReferenceItem({
   return (
     <AccordionItem
       ref={rowRef}
-      value={field.path}
+      value={field.schemaPointer ?? field.path}
       className={cn(
         'border-b px-3 last:border-b-0',
         isContainer && 'bg-muted/20',

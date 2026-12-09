@@ -38,12 +38,13 @@ function collectShape(
   paths: Set<string>,
   topLevelFields: Set<string>,
   discriminatorFields: Set<string>,
+  fieldName?: string,
+  topLevel = true,
 ) {
   if (path) {
     paths.add(path)
-    if (!path.includes('.')) topLevelFields.add(path)
+    if (topLevel) topLevelFields.add(path)
 
-    const fieldName = path.split('.').at(-1)
     if (fieldName && DISCRIMINATOR_FIELDS.has(fieldName)) {
       discriminatorFields.add(path)
     }
@@ -57,6 +58,8 @@ function collectShape(
         paths,
         topLevelFields,
         discriminatorFields,
+        undefined,
+        topLevel,
       )
     }
     return
@@ -70,6 +73,8 @@ function collectShape(
         paths,
         topLevelFields,
         discriminatorFields,
+        key,
+        path === '',
       )
     }
   }

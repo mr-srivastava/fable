@@ -26,7 +26,7 @@ legacy `data` field so older readers and `GET /api/blob/:id` continue to work.
 A contract is inferred from all valid variants as JSON Schema Draft 7. The
 editor derives a flattened compatibility view in which each field records:
 
-- Its dot-separated path.
+- Its dot-separated display path. Identity is the JSON Pointer, because keys may contain dots.
 - Its inferred JSON type.
 - Whether it appears in every variant.
 - Whether any observed value is `null`.
@@ -80,8 +80,10 @@ fields whenever possible.
 ## Legacy records
 
 Records created by older versions may contain a flattened `contract` or only
-`data`, `size`, and metadata. The frontend normalizes data-only records into a
-single default variant and infers missing JSON Schema in the browser. Matching
+`data`, `size`, and metadata. The Convex read folds legacy `examples` into
+`variants` and an object-form `jsonSchema` into `jsonSchemaJson`. The frontend
+normalizes data-only records into a single default variant and infers missing
+JSON Schema in the browser. Matching
 legacy descriptions and enumerated values become overrides. The next successful
 save writes metadata version 3, `jsonSchemaJson`, `contractOverrides`, and the
 flattened compatibility contract. JSON Schema is stored as serialized JSON
