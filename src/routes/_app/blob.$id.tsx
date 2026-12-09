@@ -1,17 +1,11 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useEffect, useMemo } from 'react'
 import { useAction, useQuery } from 'convex/react'
-import {
-  parseContractOverrides,
-  parseDocumentId,
-  parseJsonContract,
-  parseSerializedJsonSchema,
-} from '@shared/document'
+import { parseDocumentId } from '@shared/document'
 import { JsonEditorPanel } from '@/components/JsonEditorPanel'
 import { useDocumentEditor } from '@/hooks/use-document-editor'
 import { createConvexPersistAdapter } from '@/lib/convex-persist-adapter'
-import { createDocumentDraft } from '@/lib/document-draft'
-import { normalizeDocumentVariants } from '@/lib/document-variants'
+import { hydrateDocumentDraft } from '@/lib/document-record'
 import { api } from '../../../convex/_generated/api'
 import type { Id } from '../../../convex/_generated/dataModel'
 import type { FunctionReturnType } from 'convex/server'
@@ -41,20 +35,7 @@ function DocumentEditor({
   id: Id<'documents'>
   document: NonNullable<FunctionReturnType<typeof api.documents.get>>
 }) {
-  const initialDraft = useMemo(
-    () =>
-      createDocumentDraft(
-        normalizeDocumentVariants(document),
-        document.contract ? parseJsonContract(document.contract) : undefined,
-        document.jsonSchemaJson
-          ? parseSerializedJsonSchema(document.jsonSchemaJson)
-          : undefined,
-        document.contractOverrides
-          ? parseContractOverrides(document.contractOverrides)
-          : [],
-      ),
-    [document],
-  )
+  const initialDraft = useMemo(() => hydrateDocumentDraft(document), [document])
   const updateDocument = useAction(api.documentWrites.update)
   const editor = useDocumentEditor({
     initialDraft,

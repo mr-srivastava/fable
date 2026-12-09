@@ -1,4 +1,4 @@
 import { expose } from 'comlink'
-import { contractWorkerApi } from './contract/contract-worker.handlers'
+import { contractWorkerApi } from '@/lib/contract/quicktype'
 
 expose(contractWorkerApi)

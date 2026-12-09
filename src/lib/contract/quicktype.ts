@@ -4,7 +4,7 @@ import {
   jsonInputForTargetLanguage,
 } from 'quicktype-core/dist/esm/input/Inputs.js'
 import { JSONSchemaInput } from 'quicktype-core/dist/esm/input/JSONSchemaInput.js'
-import { normalizeJsonSchema } from '../../../shared/json-schema'
+import { normalizeJsonSchema } from '@shared/json-schema'
 import type { JsonSchema } from '@shared/document'
 
 export async function inferJsonSchema(
@@ -35,3 +35,8 @@ export async function generateTypeScript(
   })
   return `${result.lines.join('\n').trim()}\n`
 }
+
+/** The functions exposed to the browser worker. */
+export const contractWorkerApi = { infer: inferJsonSchema, generateTypeScript }
+
+export type ContractWorkerApi = typeof contractWorkerApi

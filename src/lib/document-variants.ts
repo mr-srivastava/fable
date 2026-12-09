@@ -1,7 +1,5 @@
 import type { JsonDocumentVariant } from '@shared/document'
 
-const DEFAULT_VARIANT_ID = 'default'
-const DEFAULT_VARIANT_NAME = 'Variant'
 const NEW_VARIANT_DATA = '{\n  \n}'
 
 const DEFAULT_CREATE_VARIANTS = [
@@ -52,14 +50,6 @@ const DEFAULT_CREATE_VARIANTS = [
   },
 ] as const
 
-type DocumentWithVariants = {
-  data: string
-  _creationTime?: number
-  variants?: Array<JsonDocumentVariant>
-  /** Legacy persisted field. Prefer `variants`. */
-  examples?: Array<JsonDocumentVariant>
-}
-
 export function createVariantId(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
     return crypto.randomUUID()
@@ -91,22 +81,4 @@ export function createDefaultDocumentVariants(): Array<JsonDocumentVariant> {
       variant.name,
     ),
   )
-}
-
-export function normalizeDocumentVariants(
-  document: DocumentWithVariants,
-): Array<JsonDocumentVariant> {
-  const variants = document.variants ?? document.examples
-  if (variants && variants.length > 0) {
-    return variants
-  }
-
-  return [
-    {
-      id: DEFAULT_VARIANT_ID,
-      name: DEFAULT_VARIANT_NAME,
-      data: document.data,
-      createdAt: document._creationTime ?? Date.now(),
-    },
-  ]
 }

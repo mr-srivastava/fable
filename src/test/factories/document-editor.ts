@@ -19,6 +19,7 @@ import type {
 } from '@/lib/document-editor-model'
 import type { DocumentDraft } from '@/lib/document-draft'
 import type {
+  AnalysisStateName,
   DocumentEditorDependencies,
   DocumentEditorMachineInput,
 } from '@/lib/document-editor-machine'
@@ -33,15 +34,7 @@ type EditorModelOverrides = Partial<
   editor?: Partial<DocumentEditorViewModel['editor']>
 }
 
-type AnalysisState =
-  | 'checking'
-  | 'invalidJson'
-  | 'debouncing'
-  | 'inferring'
-  | 'contractChecking'
-  | 'ready'
-  | 'violations'
-  | 'failed'
+type AnalysisState = AnalysisStateName
 
 export function buildDocumentEditorModel(
   overrides: EditorModelOverrides = {},
