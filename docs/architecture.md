@@ -51,6 +51,18 @@ lifecycle. It exposes a `model` and `commands` interface defined by
 snapshots, Comlink proxies, Convex mutations, or writable compatibility
 contracts.
 
+`getDraftWriteBlock` in the draft module is the single rule for whether a draft
+can be saved or exported: valid JSON, an effective schema and contract, and no
+contract violations. The machine guards, the capabilities module, and
+`prepareDocumentWrite` all use it. `getAnalysisStatus` in the capabilities
+module maps every analysis state to one status and is exhaustive, so the view
+model and the capabilities cannot disagree about a state.
+
+`src/lib/document-record.ts` builds the draft for a stored document, whatever
+version wrote it. It owns data-only records, the default variant, and flattened
+contracts whose annotations migrate to overrides on first inference. Routes
+call `hydrateDocumentDraft` instead of parsing stored fields themselves.
+
 Routes initialize the draft, inject create or update persistence, and handle
 navigation. The same editor controller serves create and saved views.
 
@@ -71,8 +83,10 @@ Contract behavior is divided by responsibility:
   warnings only. It does not produce the authoritative contract.
 - `analyzeContractCompatibility.ts` evaluates similarity and divergence used by
   the diagnostics module.
-- `contractTree.ts` and `contractInspectorModel.ts` prepare inferred paths for
-  the contract inspector display.
+- `contractTree.ts` and `contractInspectorModel.ts` prepare inferred fields for
+  the contract inspector display. Hierarchy and row identity come from the
+  JSON Pointer, so keys that contain dots nest correctly; dot paths remain
+  display labels and the fallback for legacy contracts without pointers.
 
 The compatibility diagnostics remain pure and in-process. Quicktype runs only
 in the browser worker because inference and code generation are asynchronous
@@ -80,8 +94,11 @@ and comparatively expensive.
 
 The worker boundary uses Comlink for typed request correlation, errors, and
 proxy cleanup. A contract-specific client owns the worker lifecycle and adds
-local request cancellation to the `infer` and `generateTypeScript` methods, so
-React code doesn't handle message IDs, proxies, or raw worker events.
+request cancellation to the `infer` and `generateTypeScript` methods, so React
+code doesn't handle message IDs, proxies, or raw worker events. Quicktype can't
+be interrupted, so aborting a request closes the worker and the next request
+starts a fresh one; terminating the client rejects requests still in flight.
+The worker entry exposes `contractWorkerApi` from `quicktype.ts` directly.
 
 ## Presentation seam
 

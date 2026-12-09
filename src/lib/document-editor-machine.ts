@@ -1,14 +1,9 @@
 import { and, assign, fromPromise, setup, stateIn } from 'xstate'
-import type { JsonSchema } from '@shared/document'
-import type {
-  ContractOverrideChange,
-  DocumentDraft,
-  DocumentWriteInput,
-} from '@/lib/document-draft'
 import {
   addDraftVariant,
   applyDraftInference,
   documentVariantsAreValid,
+  draftIsWritable,
   getDocumentDraftSnapshot,
   prepareDocumentWrite,
   removeDraftVariant,
@@ -17,8 +12,27 @@ import {
   updateDraftContractOverride,
   updateDraftVariant,
 } from '@/lib/document-draft'
-import { draftHasUsableEffectiveSchema } from '@/lib/document-editor-capabilities'
 import { createDocumentVariant } from '@/lib/document-variants'
+import type {
+  ContractOverrideChange,
+  DocumentDraft,
+  DocumentWriteInput,
+} from '@/lib/document-draft'
+import type { JsonSchema } from '@shared/document'
+
+/** Every state of the `analysis` region; keep in step with the machine. */
+export const ANALYSIS_STATES = [
+  'checking',
+  'invalidJson',
+  'debouncing',
+  'inferring',
+  'contractChecking',
+  'ready',
+  'violations',
+  'failed',
+] as const
+
+export type AnalysisStateName = (typeof ANALYSIS_STATES)[number]
 
 export type DocumentPersistenceResult =
   { type: 'created'; documentId: string } | { type: 'updated' }
@@ -201,11 +215,11 @@ export const documentEditorMachine = setup({
       context.draft.schemaDiagnostics.length > 0,
     canSubmit: and([
       stateIn({ analysis: 'ready' }),
-      ({ context }) => draftHasUsableEffectiveSchema(context.draft),
+      ({ context }) => draftIsWritable(context.draft),
     ]),
     canExport: and([
       stateIn({ analysis: 'ready' }),
-      ({ context }) => draftHasUsableEffectiveSchema(context.draft),
+      ({ context }) => draftIsWritable(context.draft),
     ]),
   },
   actions: {
@@ -463,7 +477,10 @@ export const documentEditorMachine = setup({
         ready: {
           on: {
             ...exportInvalidationEvents,
-            'export.typescriptRequested': 'generating',
+            'export.typescriptRequested': {
+              guard: 'canExport',
+              target: 'generating',
+            },
           },
         },
         failed: {

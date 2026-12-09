@@ -1,4 +1,5 @@
 import { v } from 'convex/values'
+import { serializeJsonSchema } from '../shared/document'
 import { internalMutation, query } from './_generated/server'
 import {
   documentReadValidator,
@@ -36,8 +37,7 @@ export const get = query({
     return {
       ...rest,
       variants: variants ?? examples,
-      jsonSchemaJson:
-        jsonSchemaJson ?? (jsonSchema ? JSON.stringify(jsonSchema) : undefined),
+      jsonSchemaJson: jsonSchemaJson ?? serializeJsonSchema(jsonSchema),
     }
   },
 })

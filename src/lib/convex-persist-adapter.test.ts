@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
 import { serializeJsonSchema } from '@shared/document'
-import type { DocumentWriteInput } from '@/lib/document-draft'
 import {
   createConvexPersistAdapter,
   toConvexDocumentWriteArgs,
 } from '@/lib/convex-persist-adapter'
+import type { DocumentWriteInput } from '@/lib/document-draft'
 
 const writeInput: DocumentWriteInput = {
   variants: [

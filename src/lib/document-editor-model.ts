@@ -1,4 +1,13 @@
 import { MAX_VARIANTS_PER_DOCUMENT } from '@shared/document-limits'
+import {
+  deriveDocumentEditorCapabilities,
+  getAnalysisStatus,
+} from '@/lib/document-editor-capabilities'
+import {
+  getActiveVariant,
+  getDocumentDraftSnapshot,
+} from '@/lib/document-draft'
+import { parseJsonSafely } from '@/lib/json'
 import type {
   JsonContract,
   JsonContractField,
@@ -9,12 +18,6 @@ import type { ContractDiagnostics } from '@/lib/contract/compatibilityDiagnostic
 import type { ContractOverrideChange } from '@/lib/document-draft'
 import type { DocumentPersistenceResult } from '@/lib/document-editor-machine'
 import type { DocumentEditorSnapshot } from '@/lib/document-editor-capabilities'
-import { deriveDocumentEditorCapabilities } from '@/lib/document-editor-capabilities'
-import {
-  getActiveVariant,
-  getDocumentDraftSnapshot,
-} from '@/lib/document-draft'
-import { parseJsonSafely } from '@/lib/json'
 
 export type PayloadViewState =
   | { status: 'waiting'; value: string; size: 0 }
@@ -109,32 +112,26 @@ export type DocumentEditorCommands = {
 function getContractStatus(
   snapshot: DocumentEditorSnapshot,
 ): ContractEditorViewModel['status'] {
-  if (snapshot.matches({ analysis: 'invalidJson' })) {
-    return { type: 'invalidJson' }
+  switch (getAnalysisStatus(snapshot)) {
+    case 'invalidJson':
+      return { type: 'invalidJson' }
+    case 'inferring':
+      return { type: 'inferring' }
+    case 'violations':
+      return {
+        type: 'violations',
+        count: snapshot.context.draft.schemaDiagnostics.length,
+      }
+    case 'failed':
+      return {
+        type: 'invalidContract',
+        message:
+          snapshot.context.analysisError ??
+          'The contract could not be generated.',
+      }
+    case 'ready':
+      return { type: 'ready' }
   }
-  if (
-    snapshot.matches({ analysis: 'checking' }) ||
-    snapshot.matches({ analysis: 'debouncing' }) ||
-    snapshot.matches({ analysis: 'inferring' }) ||
-    snapshot.matches({ analysis: 'contractChecking' })
-  ) {
-    return { type: 'inferring' }
-  }
-  if (snapshot.matches({ analysis: 'violations' })) {
-    return {
-      type: 'violations',
-      count: snapshot.context.draft.schemaDiagnostics.length,
-    }
-  }
-  if (snapshot.matches({ analysis: 'failed' })) {
-    return {
-      type: 'invalidContract',
-      message:
-        snapshot.context.analysisError ??
-        'The contract could not be generated.',
-    }
-  }
-  return { type: 'ready' }
 }
 
 function getSubmissionState(

@@ -5,6 +5,8 @@ import {
   projectJsonSchemaToContract,
   validateVariantsAgainstSchema,
 } from '@shared/json-schema'
+import { analyzeVariantsForContract } from '@/lib/contract/compatibilityDiagnostics'
+import { parseJsonSafely } from '@/lib/json'
 import type { ContractDiagnostics } from '@/lib/contract/compatibilityDiagnostics'
 import type {
   ContractFieldOverride,
@@ -14,8 +16,6 @@ import type {
   JsonSchema,
 } from '@shared/document'
 import type { SchemaValidationDiagnostic } from '@shared/json-schema'
-import { analyzeVariantsForContract } from '@/lib/contract/compatibilityDiagnostics'
-import { parseJsonSafely } from '@/lib/json'
 
 export type DocumentDraft = {
   variants: Array<JsonDocumentVariant>
@@ -90,20 +90,25 @@ function buildSchemaState(
   }
 }
 
+export type PersistedContractState = {
+  contract?: JsonContract
+  jsonSchema?: JsonSchema
+  contractOverrides?: ContractOverrides
+}
+
 export function createDocumentDraft(
   variants: Array<JsonDocumentVariant>,
-  persistedContract?: JsonContract,
-  persistedJsonSchema?: JsonSchema,
-  persistedOverrides: ContractOverrides = [],
+  persisted: PersistedContractState = {},
 ): DocumentDraft {
   if (variants.length === 0) throw new Error('At least one variant is required')
 
+  const { contract, jsonSchema, contractOverrides = [] } = persisted
   const valid = documentVariantsAreValid(variants)
-  if (valid && persistedJsonSchema) {
+  if (valid && jsonSchema) {
     const schemaState = buildSchemaState(
       variants,
-      persistedJsonSchema,
-      persistedOverrides,
+      jsonSchema,
+      contractOverrides,
     )
     return {
       variants,
@@ -116,8 +121,8 @@ export function createDocumentDraft(
   return {
     variants,
     activeVariantId: variants[0].id,
-    contract: persistedContract,
-    contractOverrides: persistedOverrides,
+    contract,
+    contractOverrides,
     schemaDiagnostics: [],
     diagnostics: getCompatibilityDiagnostics(variants),
   }
@@ -308,20 +313,40 @@ export function getDocumentDraftSnapshot(draft: DocumentDraft): string {
   })
 }
 
+export type DraftWriteBlock =
+  'invalidJson' | 'missingContract' | 'contractViolations'
+
+/**
+ * The single rule for whether a draft can be written or exported: every
+ * variant is valid JSON, the effective schema and contract exist, and every
+ * variant satisfies the contract.
+ */
+export function getDraftWriteBlock(
+  draft: DocumentDraft,
+): DraftWriteBlock | undefined {
+  if (!documentVariantsAreValid(draft.variants)) return 'invalidJson'
+  if (!draft.jsonSchema || !draft.contract) return 'missingContract'
+  if (draft.schemaDiagnostics.length > 0) return 'contractViolations'
+  return undefined
+}
+
+export function draftIsWritable(draft: DocumentDraft): boolean {
+  return getDraftWriteBlock(draft) === undefined
+}
+
+const WRITE_BLOCK_MESSAGES: Record<DraftWriteBlock, string> = {
+  invalidJson: 'All variants must contain valid JSON',
+  missingContract: 'Contract inference is not complete',
+  contractViolations: 'All variants must satisfy the contract',
+}
+
 export function prepareDocumentWrite(draft: DocumentDraft): DocumentWriteInput {
-  if (!documentVariantsAreValid(draft.variants)) {
-    throw new Error('All variants must contain valid JSON')
-  }
-  if (!draft.jsonSchema || !draft.contract) {
-    throw new Error('Contract inference is not complete')
-  }
-  if (draft.schemaDiagnostics.length > 0) {
-    throw new Error('All variants must satisfy the contract')
-  }
+  const block = getDraftWriteBlock(draft)
+  if (block) throw new Error(WRITE_BLOCK_MESSAGES[block])
   return {
     variants: draft.variants,
-    contract: draft.contract,
-    jsonSchema: draft.jsonSchema,
+    contract: draft.contract!,
+    jsonSchema: draft.jsonSchema!,
     contractOverrides: draft.contractOverrides,
   }
 }

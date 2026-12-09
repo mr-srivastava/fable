@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   applyContractOverrides,
   escapeJsonPointerSegment,
+  getSchemaFieldPointer,
   normalizeJsonSchema,
   projectJsonSchemaToContract,
   validateVariantsAgainstSchema,
@@ -132,5 +133,25 @@ describe('JSON Schema adapter', () => {
       normalizeJsonSchema({ $ref: 'https://example.com/schema' }),
     ).toThrow('Unsupported remote JSON Schema reference')
     expect(() => normalizeJsonSchema({ type: 'not-a-type' })).toThrow()
+  })
+
+  it('resolves display paths to pointers without guessing', () => {
+    const dotted: JsonSchema = {
+      type: 'object',
+      properties: { 'a.b': { type: 'number' }, c: { type: 'string' } },
+    }
+    const ambiguous: JsonSchema = {
+      type: 'object',
+      properties: {
+        'a.b': { type: 'number' },
+        a: { type: 'object', properties: { b: { type: 'number' } } },
+      },
+    }
+
+    expect(getSchemaFieldPointer(dotted, 'a.b')).toBe('/a.b')
+    expect(getSchemaFieldPointer(dotted, 'c')).toBe('/c')
+    expect(getSchemaFieldPointer(dotted, 'missing')).toBeUndefined()
+    expect(getSchemaFieldPointer(ambiguous, 'a.b')).toBeUndefined()
+    expect(getSchemaFieldPointer(ambiguous, 'a')).toBe('/a')
   })
 })

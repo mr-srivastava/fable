@@ -1,12 +1,12 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useMemo } from 'react'
 import { useAction } from 'convex/react'
-import { api } from '../../../convex/_generated/api'
 import { JsonEditorPanel } from '@/components/JsonEditorPanel'
 import { useDocumentEditor } from '@/hooks/use-document-editor'
 import { createConvexPersistAdapter } from '@/lib/convex-persist-adapter'
 import { createDocumentDraft } from '@/lib/document-draft'
 import { createDefaultDocumentVariants } from '@/lib/document-variants'
+import { api } from '../../../convex/_generated/api'
 
 export const Route = createFileRoute('/_app/playground')({
   component: PlaygroundPage,

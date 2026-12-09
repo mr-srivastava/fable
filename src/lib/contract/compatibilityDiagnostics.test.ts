@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import type { JsonDocumentVariant } from '@shared/document'
 import {
   analyzeVariantsForContract,
   inferContractFromVariants,
 } from '@/lib/contract/compatibilityDiagnostics'
+import type { JsonDocumentVariant } from '@shared/document'
 
 function example(id: string, data: unknown, name = id): JsonDocumentVariant {
   return {
@@ -94,6 +94,15 @@ describe('analyzeVariantsForContract', () => {
     ])
 
     expect(analysis.diagnostics.severity).toBe('none')
+  })
+
+  it('does not treat a dotted top-level key as a nested discriminator', () => {
+    const analysis = analyzeVariantsForContract([
+      example('a', { 'user.type': 'a', p1: 1, p2: 2, p3: 3 }),
+      example('b', { 'user.type': 'b', q1: 1, q2: 2, q3: 3 }),
+    ])
+
+    expect(analysis.diagnostics.severity).toBe('warning')
   })
 
   it('does not warn for a single example', () => {

@@ -1,4 +1,5 @@
 import { httpRouter } from 'convex/server'
+import { createDefaultVariant } from '../shared/default-variant'
 import { parseDocumentId } from '../shared/document'
 import { httpAction } from './_generated/server'
 import { api } from './_generated/api'
@@ -34,16 +35,8 @@ http.route({
     const data = JSON.stringify(body)
 
     try {
-      const now = Date.now()
       const blobId = await ctx.runAction(api.documentWrites.create, {
-        variants: [
-          {
-            id: 'default',
-            name: 'Variant',
-            data,
-            createdAt: now,
-          },
-        ],
+        variants: [createDefaultVariant(data, Date.now())],
       })
       const siteUrl =
         process.env.SITE_URL ??

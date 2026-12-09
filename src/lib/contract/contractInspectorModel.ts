@@ -1,11 +1,11 @@
+import {
+  buildContractDisplayRows,
+  getContainerKeys,
+  isContractRowVisible,
+} from '@/lib/contract/contractTree'
 import type { JsonContractField } from '@shared/document'
 import type { SchemaValidationDiagnostic } from '@shared/json-schema'
 import type { ContractDisplayRow } from '@/lib/contract/contractTree'
-import {
-  buildContractDisplayRows,
-  getContainerPaths,
-  isContractRowVisible,
-} from '@/lib/contract/contractTree'
 
 export type ContractInspectorRow = ContractDisplayRow & {
   visible: boolean
@@ -15,43 +15,36 @@ export type ContractInspectorRow = ContractDisplayRow & {
 
 export type ContractInspectorState = {
   rows: Array<ContractInspectorRow>
-  containerPaths: ReadonlySet<string>
-}
-
-export function getImmediateChildCount(
-  field: JsonContractField,
-  fields: Array<JsonContractField>,
-) {
-  const prefix = `${field.path}.`
-  const depth = field.path.split('.').length
-
-  return fields.filter((candidate) => {
-    if (!candidate.path.startsWith(prefix)) return false
-    return candidate.path.split('.').length === depth + 1
-  }).length
+  containerKeys: ReadonlySet<string>
 }
 
 export function buildContractInspectorState(
   fields: Array<JsonContractField>,
   options: {
-    expandedPaths: ReadonlySet<string>
+    expandedKeys: ReadonlySet<string>
     schemaDiagnostics?: Array<SchemaValidationDiagnostic>
   },
 ): ContractInspectorState {
   const schemaDiagnostics = options.schemaDiagnostics ?? []
-  const containerPaths = new Set(getContainerPaths(fields))
-  const rows = buildContractDisplayRows(fields).map((row) => ({
+  const containerKeys = new Set(getContainerKeys(fields))
+  const displayRows = buildContractDisplayRows(fields)
+  const childCounts = new Map<string, number>()
+  for (const { parentKey } of displayRows) {
+    if (parentKey)
+      childCounts.set(parentKey, (childCounts.get(parentKey) ?? 0) + 1)
+  }
+  const rows = displayRows.map((row) => ({
     ...row,
     visible: isContractRowVisible(
-      row.field.path,
-      options.expandedPaths,
-      containerPaths,
+      row.field,
+      options.expandedKeys,
+      containerKeys,
     ),
-    childCount: row.isContainer ? getImmediateChildCount(row.field, fields) : 0,
+    childCount: row.isContainer ? (childCounts.get(row.key) ?? 0) : 0,
     diagnostics: schemaDiagnostics.filter(
       (diagnostic) => diagnostic.fieldPointer === row.field.schemaPointer,
     ),
   }))
 
-  return { rows, containerPaths }
+  return { rows, containerKeys }
 }

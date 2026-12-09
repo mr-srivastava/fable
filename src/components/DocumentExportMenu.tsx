@@ -1,5 +1,4 @@
 import { Download, FileCode2 } from 'lucide-react'
-import type { ExportViewState } from '@/lib/document-editor-model'
 import { buttonVariants } from '@/components/ui/button'
 import { CopyButton } from '@/components/CopyButton'
 import {
@@ -10,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
+import type { ExportViewState } from '@/lib/document-editor-model'
 
 type DocumentExportMenuProps = {
   state: ExportViewState

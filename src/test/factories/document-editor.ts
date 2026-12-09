@@ -1,17 +1,5 @@
 import { createActor, waitFor } from 'xstate'
 import { vi } from 'vitest'
-import type { Actor } from 'xstate'
-import type { JsonDocumentVariant, JsonSchema } from '@shared/document'
-import type { DocumentEditorSnapshot } from '@/lib/document-editor-capabilities'
-import type {
-  DocumentEditorCommands,
-  DocumentEditorViewModel,
-} from '@/lib/document-editor-model'
-import type { DocumentDraft } from '@/lib/document-draft'
-import type {
-  DocumentEditorDependencies,
-  DocumentEditorMachineInput,
-} from '@/lib/document-editor-machine'
 import {
   applyDraftInference,
   createDocumentDraft,
@@ -22,6 +10,19 @@ import {
 import { documentEditorMachine } from '@/lib/document-editor-machine'
 import { buildDocumentVariant } from '@/test/factories/document'
 import { testIdNumberSchema, testStatusSchema } from '@/test/factories/schema'
+import type { Actor } from 'xstate'
+import type { JsonDocumentVariant, JsonSchema } from '@shared/document'
+import type { DocumentEditorSnapshot } from '@/lib/document-editor-capabilities'
+import type {
+  DocumentEditorCommands,
+  DocumentEditorViewModel,
+} from '@/lib/document-editor-model'
+import type { DocumentDraft } from '@/lib/document-draft'
+import type {
+  AnalysisStateName,
+  DocumentEditorDependencies,
+  DocumentEditorMachineInput,
+} from '@/lib/document-editor-machine'
 
 export { testIdNumberSchema, testStatusSchema }
 
@@ -33,15 +34,7 @@ type EditorModelOverrides = Partial<
   editor?: Partial<DocumentEditorViewModel['editor']>
 }
 
-type AnalysisState =
-  | 'checking'
-  | 'invalidJson'
-  | 'debouncing'
-  | 'inferring'
-  | 'contractChecking'
-  | 'ready'
-  | 'violations'
-  | 'failed'
+type AnalysisState = AnalysisStateName
 
 export function buildDocumentEditorModel(
   overrides: EditorModelOverrides = {},

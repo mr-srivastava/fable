@@ -1,8 +1,8 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { VariantsTabs } from './VariantsTabs'
 import { buildDocumentVariant } from '@/test/factories/document'
+import { VariantsTabs } from './VariantsTabs'
 
 const variants = [
   buildDocumentVariant({ name: 'Success' }),

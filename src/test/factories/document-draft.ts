@@ -1,7 +1,7 @@
-import type { JsonDocumentVariant, JsonSchema } from '@shared/document'
-import type { DocumentDraft } from '@/lib/document-draft'
 import { applyDraftInference, createDocumentDraft } from '@/lib/document-draft'
 import { buildDocumentVariant } from '@/test/factories/document'
+import type { JsonDocumentVariant, JsonSchema } from '@shared/document'
+import type { DocumentDraft } from '@/lib/document-draft'
 
 export function buildDraftVariant(
   id: string,

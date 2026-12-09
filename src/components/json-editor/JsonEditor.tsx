@@ -6,8 +6,6 @@ import { syntaxTree } from '@codemirror/language'
 import { forceLinting, linter, openLintPanel } from '@codemirror/lint'
 import { EditorView, keymap } from '@codemirror/view'
 import { AlertCircle, Braces } from 'lucide-react'
-import type { ViewUpdate } from '@codemirror/view'
-import type { JsonEditorProps } from './JsonEditor.types'
 import { Button } from '@/components/ui/button'
 import {
   Tooltip,
@@ -26,6 +24,8 @@ import {
   findJsonSchemaPointerLocation,
   getJsonPathLocationsFromTree,
 } from '@/components/json-editor/json-path-locations'
+import type { JsonEditorProps } from './JsonEditor.types'
+import type { ViewUpdate } from '@codemirror/view'
 
 function formatEditorView(view: EditorView) {
   const source = view.state.doc.toString()
